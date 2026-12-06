@@ -8,6 +8,7 @@ import { PageHero } from "@/components/public/page-hero";
 import { ArticleCard } from "@/components/public/cards";
 import { CtaSection } from "@/components/public/cta-section";
 import { Pagination } from "@/components/public/pagination";
+import { SectionRenderer } from "@/components/public/section-renderer";
 import { JsonLd } from "@/components/ui/json-ld";
 
 type Props = { searchParams: Promise<{ page?: string }> };
@@ -130,6 +131,13 @@ export default async function GuidesPage({ searchParams }: Props) {
           <Pagination basePath="/guides" current={safePage} totalPages={totalPages} />
         </div>
       </section>
+
+      {/*
+        Sections added in the dashboard. This is how the FAQ accordion
+        reached this page when the standalone FAQ page was retired, and it
+        means anything else can be added here without a code change.
+      */}
+      {page?.sections?.length ? <SectionRenderer sections={page.sections} isFirst={false} /> : null}
 
       <CtaSection
         eyebrow="Planning a trip?"

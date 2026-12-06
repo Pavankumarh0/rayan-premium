@@ -77,7 +77,7 @@ const RETIRED = {
     "travelling-with-older-passengers",
   ],
   tariffGroups: ["local-packages", "outstation-rates", "airport-transfers"],
-  pages: ["packages"],
+  pages: ["packages", "faq"],
 };
 
 async function main() {
@@ -1252,7 +1252,6 @@ async function seedNavigation() {
       { label: "Outstation travel", url: "/outstation" },
       { label: "Gallery", url: "/gallery" },
       { label: "Blog", url: "/guides" },
-      { label: "FAQ", url: "/faq" },
       { label: "Contact", url: "/contact" },
     ]],
     ["FOOTER_SERVICES", [
@@ -1522,7 +1521,7 @@ async function seedPages() {
           categorySlug: "booking",
           limit: 4,
           ctaLabel: "All questions",
-          ctaUrl: "/faq",
+          ctaUrl: "/guides",
           tone: "ivory",
         },
       },
@@ -1663,6 +1662,29 @@ async function seedPages() {
   );
 
   // --- System listing pages -------------------------------------------------
+  const FAQ_ON_BLOG: SectionSeed[] = [
+      /*
+       * The FAQ accordion, moved here when the standalone FAQ page was
+       * retired. The questions themselves were not deleted — thirty of them
+       * are scoped to individual service pages and still appear there; these
+       * are the four written for the directory.
+       */
+      {
+        type: "faq",
+        data: {
+          eyebrow: "Questions",
+          heading: "Frequently asked questions",
+          intro:
+            "The things people ask most often before booking. Anything else, just call or message us.",
+          categorySlug: "",
+          limit: 12,
+          ctaLabel: "Ask us something else",
+          ctaUrl: "/contact",
+          tone: "white",
+        },
+      },
+  ];
+
   const systemPages: Array<{
     slug: string;
     title: string;
@@ -1728,15 +1750,9 @@ async function seedPages() {
         "Exterior, interior and onboard amenity photographs of the Force Urbania DX.",
     },
     {
-      slug: "faq",
-      title: "Frequently asked questions",
-      metaTitle: "FAQ — Urbania DX rental in Chennai",
-      metaDescription:
-        "How to book an Urbania DX rental in Chennai, outstation hire, wedding and corporate bookings, and how rental charges are calculated.",
-    },
-    {
       slug: "guides",
       title: "Blog",
+      sections: FAQ_ON_BLOG,
       metaTitle: "Blog — travel notes from Rayan Premium Mobility",
       metaDescription:
         "Travel notes and route guides from Rayan Premium Mobility, on group travel from Chennai by chauffeur-driven Force Urbania DX.",
