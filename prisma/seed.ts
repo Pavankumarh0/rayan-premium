@@ -77,7 +77,7 @@ const RETIRED = {
     "travelling-with-older-passengers",
   ],
   tariffGroups: ["local-packages", "outstation-rates", "airport-transfers"],
-  pages: ["packages", "guides"],
+  pages: ["packages"],
 };
 
 async function main() {
@@ -942,19 +942,23 @@ const DESTINATIONS: Array<{
   km: number | null;
   time: string | null;
   image: string;
+  /** Set where the cover shows the place rather than the vehicle. */
+  imageAlt?: string;
   sort: number;
 }> = [
   {
     slug: "tirupati", name: "Tirupati", region: "Andhra Pradesh",
     tagline: "The closest of the major pilgrimage routes from Chennai.",
     summary: "Sri Venkateswara Temple at Tirumala, above the town of Tirupati, is the most visited pilgrimage destination reached from Chennai, and comfortably a day trip by road.",
-    km: 135, time: "About 3 hr 15 min", image: "/gallery/van-exterior-front-sky.jpg", sort: 1,
+    km: 135, time: "About 3 hr 15 min", image: "/destinations/tirupati.jpg",
+    imageAlt: "The white gopuram of the Sri Venkateswara temple at Tirumala, above Tirupati", sort: 1,
   },
   {
     slug: "madurai", name: "Madurai", region: "Tamil Nadu",
     tagline: "The Meenakshi Amman temple city, south along the NH44.",
     summary: "Madurai is one of the oldest continuously inhabited cities in India and the home of the Meenakshi Amman Temple. The drive south is long enough that most groups travel overnight or break the journey.",
-    km: 460, time: "About 7 hr 30 min", image: "/gallery/van-exterior-front.jpg", sort: 2,
+    km: 460, time: "About 7 hr 30 min", image: "/destinations/madurai.jpg",
+    imageAlt: "The Meenakshi Amman temple complex and its gopurams, seen from above Madurai", sort: 2,
   },
   {
     slug: "rameswaram", name: "Rameswaram", region: "Tamil Nadu",
@@ -972,7 +976,8 @@ const DESTINATIONS: Array<{
     slug: "sabarimala", name: "Sabarimala", region: "Kerala",
     tagline: "The Ayyappa pilgrimage, by road to Pamba.",
     summary: "Sabarimala is reached by road as far as Pamba, with the shrine itself a walk up from there. The pilgrimage season runs over specific months, so travel is planned around the temple calendar rather than around a fixed itinerary.",
-    km: null, time: null, image: "/gallery/van-exterior-rear-daylight.jpg", sort: 5,
+    km: null, time: null, image: "/destinations/sabarimala.jpg",
+    imageAlt: "Pilgrims gathered at the lamp-lit Sabarimala Ayyappa temple at night", sort: 5,
   },
   {
     slug: "mysore", name: "Mysore", region: "Karnataka",
@@ -984,7 +989,8 @@ const DESTINATIONS: Array<{
     slug: "kodaikanal", name: "Kodaikanal", region: "Tamil Nadu",
     tagline: "Hill station in the Palani range.",
     summary: "Kodaikanal sits in the Palani hills and is reached by a climbing ghat road. Groups travelling with older passengers often break the journey at Dindigul or Palani.",
-    km: 530, time: "About 9 hr 30 min", image: "/gallery/van-exterior-side-road.jpg", sort: 7,
+    km: 530, time: "About 9 hr 30 min", image: "/destinations/kodaikanal.jpg",
+    imageAlt: "The Welcome to Kodaikanal archway over the hill road, lit on a wet evening", sort: 7,
   },
   {
     slug: "ooty", name: "Ooty", region: "Tamil Nadu",
@@ -1019,7 +1025,9 @@ async function seedDestinations() {
       summary: d.summary,
       body: `<p>${d.summary}</p>\n<h2>Travelling there with RPM</h2>\n<p>We run this route with a chauffeur-driven Force Urbania DX, so your group travels together with luggage, air-conditioning and reclining seats throughout. Pickup is from your address in Chennai at a time that suits the journey.</p>\n<p>Tell us your dates, your group size and whether you would like to break the journey, and we will come back with a written quotation.</p>`,
       heroImage: d.image,
-      heroImageAlt: `The RPM Force Urbania DX, used for chauffeur-driven trips from Chennai to ${d.name}`,
+      heroImageAlt:
+        d.imageAlt ??
+        `The RPM Force Urbania DX, used for chauffeur-driven trips from Chennai to ${d.name}`,
       distanceKm: d.km,
       travelTimeText: d.time,
       bestSeason: null,
@@ -1211,7 +1219,10 @@ async function seedNavigation() {
     { label: "Outstation", url: "/outstation" },
     { label: "Gallery", url: "/gallery" },
     { label: "About", url: "/about" },
-    { label: "FAQ", url: "/faq" },
+    // Blog replaces FAQ in the header at the client's request. The FAQ
+    // page itself still exists and keeps its footer link — 34 published
+    // questions should not become unreachable just to free a nav slot.
+    { label: "Blog", url: "/guides" },
   ];
 
   for (const [index, item] of header.entries()) {
@@ -1240,6 +1251,7 @@ async function seedNavigation() {
       { label: "Our fleet", url: "/fleet" },
       { label: "Outstation travel", url: "/outstation" },
       { label: "Gallery", url: "/gallery" },
+      { label: "Blog", url: "/guides" },
       { label: "FAQ", url: "/faq" },
       { label: "Contact", url: "/contact" },
     ]],
@@ -1574,34 +1586,61 @@ async function seedPages() {
           width: "prose",
         },
       },
+      /*
+       * Vision, mission and commitment stack vertically with a photograph
+       * beside each, rather than sitting in a three-column grid.
+       *
+       * Three columns forced each one into a short block of text, which is
+       * the wrong shape for a paragraph somebody is meant to read. Stacked,
+       * each gets its own full measure, and the image side alternates so the
+       * eye has somewhere to go between them.
+       */
       {
-        type: "featureGrid",
+        type: "imageText",
         data: {
           eyebrow: "What drives us",
-          heading: "Our vision, mission and commitment",
-          intro: "",
+          heading: "Our vision",
+          body: "<p>To become a trusted name in premium group transportation by making chauffeur-driven travel more accessible, convenient and dependable for customers across Tamil Nadu and India. We aspire to create a travel experience where every journey is planned with care and every customer feels confident about their transportation arrangements.</p>",
+          image: "/gallery/rpm-side-sunset.jpg",
+          imageAlt:
+            "The RPM Force Urbania DX photographed side-on at sunset on an open road",
+          mediaSide: "right",
+          tone: "ivory",
+          ctaLabel: "",
+          ctaUrl: "",
+          points: [],
+        },
+      },
+      {
+        type: "imageText",
+        data: {
+          eyebrow: "",
+          heading: "Our mission",
+          body: "<p>To provide convenient and well-planned Urbania DX rental services for diverse travel needs, including family holidays, corporate journeys, weddings, airport transfers, pilgrimage tours and special events \u2014 by understanding each customer\u2019s requirements, communicating rental details clearly and coordinating travel arrangements thoughtfully.</p>",
+          image: "/gallery/van-aisle-seats.jpg",
+          imageAlt:
+            "The aisle of the RPM Urbania DX between rows of cream-covered reclining seats",
+          mediaSide: "left",
           tone: "white",
-          columns: "3",
-          items: [
-            {
-              icon: "Compass",
-              title: "Our vision",
-              detail:
-                "To become a trusted name in premium group transportation by making chauffeur-driven travel more accessible, convenient and dependable for customers across Tamil Nadu and India. We aspire to create a travel experience where every journey is planned with care and every customer feels confident about their transportation arrangements.",
-            },
-            {
-              icon: "Navigation",
-              title: "Our mission",
-              detail:
-                "To provide convenient and well-planned Urbania DX rental services for diverse travel needs, including family holidays, corporate journeys, weddings, airport transfers, pilgrimage tours and special events — by understanding each customer's requirements, communicating rental details clearly and coordinating travel arrangements thoughtfully.",
-            },
-            {
-              icon: "ShieldCheck",
-              title: "Our commitment",
-              detail:
-                "To make group travel simpler through personalised assistance, transparent rental information and travel arrangements tailored to each journey. Whether you are planning a short trip within Tamil Nadu or a longer journey across India, we are here to help you plan your next travel experience.",
-            },
-          ],
+          ctaLabel: "",
+          ctaUrl: "",
+          points: [],
+        },
+      },
+      {
+        type: "imageText",
+        data: {
+          eyebrow: "",
+          heading: "Our commitment",
+          body: "<p>To make group travel simpler through personalised assistance, transparent rental information and travel arrangements tailored to each journey. Whether you are planning a short trip within Tamil Nadu or a longer journey across India, we are here to help you plan your next travel experience.</p>",
+          image: "/gallery/rpm-seat-logo.jpg",
+          imageAlt:
+            "A seat in the RPM Urbania DX, its headrest cover carrying the Rayan Premium Mobility logo",
+          mediaSide: "right",
+          tone: "ivory",
+          ctaLabel: "",
+          ctaUrl: "",
+          points: [],
         },
       },
       {
@@ -1694,6 +1733,13 @@ async function seedPages() {
       metaTitle: "FAQ — Urbania DX rental in Chennai",
       metaDescription:
         "How to book an Urbania DX rental in Chennai, outstation hire, wedding and corporate bookings, and how rental charges are calculated.",
+    },
+    {
+      slug: "guides",
+      title: "Blog",
+      metaTitle: "Blog — travel notes from Rayan Premium Mobility",
+      metaDescription:
+        "Travel notes and route guides from Rayan Premium Mobility, on group travel from Chennai by chauffeur-driven Force Urbania DX.",
     },
     {
       slug: "contact",
