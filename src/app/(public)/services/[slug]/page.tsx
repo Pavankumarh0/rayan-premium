@@ -188,7 +188,7 @@ export default async function ServicePage({ params }: Props) {
                 eyebrow="Questions"
                 heading={service.name}
                 ctaLabel="All questions"
-                ctaUrl="/faq"
+                ctaUrl="/guides"
               />
               <FaqAccordion items={service.faqs} tone="light" />
             </div>

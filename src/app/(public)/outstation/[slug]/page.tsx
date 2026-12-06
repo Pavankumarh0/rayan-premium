@@ -242,7 +242,7 @@ export default async function DestinationPage({ params }: Props) {
                 eyebrow="Questions"
                 heading={destination.name}
                 ctaLabel="All questions"
-                ctaUrl="/faq"
+                ctaUrl="/guides"
               />
               <FaqAccordion items={destination.faqs} tone="light" />
             </div>

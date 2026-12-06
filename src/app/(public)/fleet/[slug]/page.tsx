@@ -295,7 +295,7 @@ export default async function VehiclePage({ params }: Props) {
                 eyebrow="Questions"
                 heading={`About the ${vehicle.name}`}
                 ctaLabel="All questions"
-                ctaUrl="/faq"
+                ctaUrl="/guides"
               />
               <FaqAccordion items={vehicle.faqs} tone="light" />
             </div>

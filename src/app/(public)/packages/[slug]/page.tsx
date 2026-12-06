@@ -185,7 +185,7 @@ export default async function PackagePage({ params }: Props) {
                 eyebrow="Questions"
                 heading={pkg.name}
                 ctaLabel="All questions"
-                ctaUrl="/faq"
+                ctaUrl="/guides"
               />
               <FaqAccordion items={pkg.faqs} tone="light" />
             </div>

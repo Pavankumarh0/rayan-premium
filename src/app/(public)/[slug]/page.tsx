@@ -27,7 +27,6 @@ const RESERVED = new Set([
   "tariffs",
   "gallery",
   "guides",
-  "faq",
   "contact",
   "admin",
   "api",
