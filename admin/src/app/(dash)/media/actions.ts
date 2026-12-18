@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { del, put } from "@vercel/blob";
+import { del } from "@vercel/blob";
 import { requireUser } from "@/lib/auth";
-import { isMediaConfigured } from "@/lib/media";
+import { isMediaConfigured, storeImage } from "@/lib/media";
 import { fail, ok, type FormState } from "@/lib/form-state";
 
 /**
@@ -16,50 +16,21 @@ import { fail, ok, type FormState } from "@/lib/form-state";
  * this is deployed.
  */
 
-const MAX_BYTES = 8 * 1024 * 1024;
-const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml"];
-
 export async function uploadMedia(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireUser();
-
-  if (!isMediaConfigured()) {
-    return fail("Uploads are not set up yet — see the instructions on this page.");
-  }
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
     return fail("Choose an image to upload.");
   }
 
-  if (!ALLOWED.includes(file.type)) {
-    return fail(
-      `${file.type || "That file"} cannot be used on the website. Use a JPEG, PNG, WebP, AVIF or SVG.`,
-    );
-  }
+  // Validation and the write itself live in lib/media so this and the upload
+  // button on every image field cannot drift apart on what they accept.
+  const result = await storeImage(file);
+  if ("error" in result) return fail(result.error);
 
-  if (file.size > MAX_BYTES) {
-    const mb = (file.size / 1024 / 1024).toFixed(1);
-    return fail(
-      `That image is ${mb} MB, over the 8 MB limit. Resize it before uploading — anything much above 1 MB slows the page down anyway.`,
-    );
-  }
-
-  try {
-    // `addRandomSuffix` keeps two files of the same name from overwriting
-    // each other, which otherwise silently replaces a photograph already in
-    // use somewhere on the site.
-    const blob = await put(file.name, file, {
-      access: "public",
-      addRandomSuffix: true,
-      contentType: file.type,
-    });
-    revalidatePath("/media");
-    return ok(`Uploaded. Its address is ${blob.url}`);
-  } catch (error) {
-    const detail =
-      error instanceof Error ? (error.message.split(/\r?\n/)[0] ?? error.message) : "Unknown error";
-    return fail(`Upload failed: ${detail}`);
-  }
+  revalidatePath("/media");
+  return ok(`Uploaded. Its address is ${result.url}`);
 }
 
 export async function deleteMedia(formData: FormData): Promise<void> {

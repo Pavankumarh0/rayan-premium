@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
-import { ImageIcon, X } from "lucide-react";
+import { ImageIcon, Upload, X } from "lucide-react";
 import { Field } from "@/components/form";
+import { uploadImage } from "@/app/actions/upload-image";
 
 export type ImageOption = { url: string; label: string; group: string };
 
@@ -43,6 +44,9 @@ export function ImageField({
   const [broken, setBroken] = useState(false);
   const [picking, setPicking] = useState(false);
   const [filter, setFilter] = useState("");
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploading, startUpload] = useTransition();
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   const base = siteUrl.replace(/\/$/, "");
   const toSrc = (v: string) => (v.startsWith("/") ? `${base}${v}` : v);
@@ -69,6 +73,19 @@ export function ImageField({
     setBroken(false);
     setPicking(false);
     setFilter("");
+  }
+
+  function upload(file: File) {
+    setUploadError(null);
+    const body = new FormData();
+    body.set("file", file);
+    startUpload(async () => {
+      const result = await uploadImage(body);
+      if ("error" in result) setUploadError(result.error);
+      else choose(result.url);
+      // Cleared so picking the same file again still fires a change event.
+      if (fileRef.current) fileRef.current.value = "";
+    });
   }
 
   return (
@@ -105,6 +122,31 @@ export function ImageField({
           className="input"
         />
 
+        {/* Not a nested form: this field sits inside the record's own form,
+            so the file is sent by calling the action directly. */}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/svg+xml"
+          className="sr-only"
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) upload(file);
+          }}
+        />
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm shrink-0"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+        >
+          <Upload size={14} aria-hidden="true" />
+          {uploading ? "Uploading…" : "Upload"}
+        </button>
+
         {options.length > 0 ? (
           <button
             type="button"
@@ -134,6 +176,12 @@ export function ImageField({
         <span className="hint">
           Shown at {ratioHint} on the website. A portrait photograph will be cropped top and
           bottom.
+        </span>
+      ) : null}
+
+      {uploadError ? (
+        <span className="hint text-danger" role="alert">
+          {uploadError}
         </span>
       ) : null}
 

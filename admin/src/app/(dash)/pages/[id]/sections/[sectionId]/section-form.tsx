@@ -10,6 +10,7 @@ import {
   TextField,
   TextareaField,
 } from "@/components/form";
+import { ImageField, type ImageOption } from "@/components/image-field";
 import { saveSection } from "../../../actions";
 
 /**
@@ -24,11 +25,15 @@ export function SectionForm({
   fields,
   values,
   isVisible,
+  siteUrl,
+  imageOptions,
 }: {
   sectionId: string;
   fields: FieldDef[];
   values: Record<string, unknown>;
   isVisible: boolean;
+  siteUrl: string;
+  imageOptions: ImageOption[];
 }) {
   return (
     <FormShell action={saveSection} initialState={initialFormState}>
@@ -39,7 +44,14 @@ export function SectionForm({
           <section className="card card-pad">
             <div className="field-grid">
               {fields.map((field) => (
-                <Control key={field.name} field={field} values={values} state={state} />
+                <Control
+                  key={field.name}
+                  field={field}
+                  values={values}
+                  state={state}
+                  siteUrl={siteUrl}
+                  imageOptions={imageOptions}
+                />
               ))}
             </div>
           </section>
@@ -69,10 +81,14 @@ function Control({
   field,
   values,
   state,
+  siteUrl,
+  imageOptions,
 }: {
   field: FieldDef;
   values: Record<string, unknown>;
   state: FormState;
+  siteUrl: string;
+  imageOptions: ImageOption[];
 }) {
   const error = state.errors[field.name];
 
@@ -158,8 +174,24 @@ function Control({
         />
       );
 
-    // text, image and link are all a single line; the help text on each one
-    // is what tells an editor what belongs in it.
+    // An image needs a preview and the Upload and Choose buttons; it used to
+    // fall through to a bare text box, so a section's background photograph
+    // was the one picture on the site you still had to type a path for.
+    case "image":
+      return (
+        <ImageField
+          name={field.name}
+          label={field.label}
+          defaultValue={str(values, field.name)}
+          hint={field.help}
+          error={error}
+          siteUrl={siteUrl}
+          options={imageOptions}
+        />
+      );
+
+    // text and link are both a single line; the help text on each one is what
+    // tells an editor what belongs in it.
     default:
       return (
         <TextField

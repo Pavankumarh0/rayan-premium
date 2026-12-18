@@ -36,6 +36,10 @@ const nextConfig: NextConfig = {
     // Remote placeholder photography used by the seed data. Replace these with
     // the client's own CDN/host before launch.
     remotePatterns: [
+      // Uploaded media. Without this an image uploaded from the dashboard is
+      // rejected by the optimiser and renders as a broken picture, which is
+      // the whole point of the upload button.
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "images.pexels.com" },
     ],

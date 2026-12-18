@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { findSection } from "@/lib/pages-db";
 import { getSectionDef, parseSectionData } from "@/lib/sections";
 import { PageHeader } from "@/components/ui";
+import { listImageOptions } from "@/lib/image-options";
 import { SectionForm } from "./section-form";
 import { deleteSectionAction } from "../../../actions";
 
@@ -26,7 +27,11 @@ export default async function SectionEditor({ params, searchParams }: Props) {
   await requireUser();
 
   const { id, sectionId } = await params;
-  const [section, query] = await Promise.all([findSection(sectionId), searchParams]);
+  const [section, imageOptions, query] = await Promise.all([
+    findSection(sectionId),
+    listImageOptions(),
+    searchParams,
+  ]);
   if (!section || section.pageId !== id) notFound();
 
   const def = getSectionDef(section.type);
@@ -78,6 +83,8 @@ export default async function SectionEditor({ params, searchParams }: Props) {
         fields={def.fields}
         values={values}
         isVisible={section.isVisible}
+        siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}
+        imageOptions={imageOptions}
       />
 
       {/*

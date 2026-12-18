@@ -33,6 +33,11 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# ...except the example, which documents the variables and holds no secrets.
+# The public app's .gitignore already makes this exception; this one did not,
+# so admin/.env.example existed on disk but was never in the repository.
+!.env.example
+
 # vercel
 .vercel
 
