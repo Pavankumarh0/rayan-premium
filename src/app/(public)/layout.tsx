@@ -36,6 +36,16 @@ export default async function PublicLayout({ children }: { children: React.React
       <Analytics
         gaId={settingOrNull(settings, "seo.gaMeasurementId")}
         gtmId={settingOrNull(settings, "seo.gtmId")}
+        /*
+          The setting wins so the client can change it from the dashboard,
+          with the environment variable as the fallback for a key pasted
+          into .env before anyone opens Settings.
+        */
+        metaPixelId={
+          settingOrNull(settings, "seo.metaPixelId") ??
+          process.env.NEXT_PUBLIC_META_PIXEL_ID ??
+          null
+        }
       />
 
       <Header />

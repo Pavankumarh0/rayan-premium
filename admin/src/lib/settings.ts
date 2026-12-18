@@ -75,6 +75,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "seo.googleSiteVerification", label: "Google site verification", group: "seo", type: "text", default: "" },
   { key: "seo.gaMeasurementId", label: "Google Analytics measurement ID", group: "seo", type: "text", default: "", help: "e.g. G-XXXXXXXXXX. Analytics is not loaded while empty." },
   { key: "seo.gtmId", label: "Google Tag Manager ID", group: "seo", type: "text", default: "", help: "e.g. GTM-XXXXXXX." },
+  { key: "seo.metaPixelId", label: "Meta (Facebook) Pixel ID", group: "seo", type: "text", default: "", help: "The 15-16 digit ID from Meta Events Manager. Leave empty and the pixel is not loaded at all. Falls back to NEXT_PUBLIC_META_PIXEL_ID in the environment if this is blank." },
   { key: "seo.enableLocalBusiness", label: "Publish LocalBusiness structured data", group: "seo", type: "boolean", default: "false", help: "Only enable once the business name, address and phone above are verified and accurate." },
   { key: "seo.legalName", label: "Registered legal name", group: "seo", type: "text", default: "", help: "Used in Organization structured data when provided." },
 
