@@ -10,6 +10,12 @@ import type { NextConfig } from "next";
  * high-latency remote database.
  */
 const nextConfig: NextConfig = {
+  // Set by `next upgrade --agent=security` when moving 16.4.x -> 16.5.3 to
+  // clear a published advisory. It records how the upgrade was performed.
+  experimental: {
+    agentUpgrade: "security",
+  },
+
   turbopack: {
     // Pin the workspace root so Turbopack never walks up to a stray
     // package-lock.json in a parent directory.
