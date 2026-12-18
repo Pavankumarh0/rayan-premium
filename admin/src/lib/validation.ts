@@ -459,8 +459,15 @@ export const enquirySchema = z.object({
   destinationId: optionalText(40),
   packageId: optionalText(40),
   sourcePath: optionalText(300),
-  /** Honeypot — must stay empty. Real browsers never fill a hidden field. */
-  company: z.string().max(200).optional(),
+  /**
+   * Honeypot — must stay empty.
+   *
+   * Deliberately NOT named "company", "organisation" or anything else in
+   * Chrome's address-profile vocabulary: Chrome ignores autocomplete="off"
+   * for profile fields, so a honeypot named after one gets filled by the
+   * browser and every autofilling customer looks like a bot.
+   */
+  rpmRef: z.string().max(200).optional(),
   /** Milliseconds since the form rendered; sub-second submits are bots. */
   elapsed: z.coerce.number().catch(0),
 });

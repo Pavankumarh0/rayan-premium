@@ -127,12 +127,26 @@ describe("enquirySchema", () => {
   test("carries the honeypot and timing fields through for the spam check", () => {
     const result = parseForm(
       enquirySchema,
-      formOf({ name: "Bot", phone: "9876543210", company: "Spam Co", elapsed: "120" }),
+      formOf({ name: "Bot", phone: "9876543210", rpmRef: "Spam Co", elapsed: "120" }),
     );
     assert.equal(result.success, true);
     if (result.success) {
-      assert.equal(result.data.company, "Spam Co");
+      assert.equal(result.data.rpmRef, "Spam Co");
       assert.equal(result.data.elapsed, 120);
+    }
+  });
+
+  test("does not use an autofillable name for the honeypot", () => {
+    // Chrome ignores autocomplete="off" for address-profile fields, so a
+    // honeypot named after one is filled by the browser and every
+    // autofilling customer is treated as a bot.
+    const autofillable = ["company", "organization", "organisation", "address", "country"];
+    const result = parseForm(enquirySchema, formOf({ name: "Priya", phone: "9876543210" }));
+    assert.equal(result.success, true);
+    if (result.success) {
+      for (const key of autofillable) {
+        assert.ok(!(key in result.data), `honeypot must not be named "${key}"`);
+      }
     }
   });
 

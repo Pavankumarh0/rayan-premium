@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { CheckCircle2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { submitEnquiry } from "@/app/actions/enquiry";
-import { initialEnquiryState } from "@/lib/enquiry-state";
+import { initialEnquiryState, type EnquiryState } from "@/lib/enquiry-state";
+import { trackMetaEvent } from "./meta-pixel";
 
 export type EnquiryFormProps = {
   type?: "GENERAL" | "VEHICLE" | "SERVICE" | "DESTINATION" | "PACKAGE";
@@ -98,6 +99,20 @@ export function EnquiryForm({
     statusRef.current?.focus();
   }, [state]);
 
+  // Report the conversion to Meta once per successful submission. The ref
+  // guards against a second report from the same result, which React's
+  // development double-invoke would otherwise produce.
+  const reported = useRef<EnquiryState | null>(null);
+  useEffect(() => {
+    if (state.status !== "success") return;
+    if (reported.current === state) return;
+    reported.current = state;
+    trackMetaEvent("Lead", {
+      content_name: subject ?? "General enquiry",
+      content_category: type,
+    });
+  }, [state, subject, type]);
+
   const err = (name: string) => state.errors[name];
   const describedBy = (name: string, hasHelp = false) =>
     [err(name) ? `${name}-error` : null, hasHelp ? `${name}-help` : null]
@@ -127,10 +142,15 @@ export function EnquiryForm({
       {packageId ? <input type="hidden" name="packageId" value={packageId} /> : null}
       <ElapsedField mountedAt={mountedAt} />
 
-      {/* Honeypot: hidden from sight and from assistive tech, so only a bot fills it. */}
+      {/*
+        Honeypot: hidden from sight and from assistive tech, so only a bot
+        fills it. The name must stay outside Chrome's address-profile
+        vocabulary — it used to be "company", which Chrome autofilled for
+        real visitors regardless of autocomplete="off".
+      */}
       <div aria-hidden="true" className="absolute h-0 w-0 overflow-hidden">
-        <label htmlFor="company">Company (leave this field empty)</label>
-        <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+        <label htmlFor="rpmRef">Leave this field empty</label>
+        <input id="rpmRef" name="rpmRef" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <div
@@ -303,7 +323,10 @@ function ElapsedField({ mountedAt }: { mountedAt: number }) {
       if (ref.current) ref.current.value = String(Date.now() - mountedAt);
     };
     update();
-    const timer = setInterval(update, 1000);
+    // 250ms, not 1s: at a one-second tick a form sent at 2.6s still reported
+    // 2.0s, so the 2.5s spam threshold behaved like 3.5s and caught people
+    // who simply typed quickly.
+    const timer = setInterval(update, 250);
     return () => clearInterval(timer);
   }, [mountedAt]);
 

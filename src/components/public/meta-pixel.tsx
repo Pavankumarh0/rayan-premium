@@ -14,6 +14,23 @@ import { usePathname, useSearchParams } from "next/navigation";
  * The first view is skipped because the snippet has already sent it; firing
  * again here would double-count every landing.
  */
+/**
+ * Reports a standard Meta event, if the pixel is present.
+ *
+ * Ad delivery optimises on conversions, not traffic: without a Lead event
+ * Meta has no idea which visitors turn into enquiries, so every campaign
+ * optimises blind against PageView alone.
+ *
+ * Safe to call unconditionally. `fbq` is absent when no pixel ID is
+ * configured, or when a content blocker has removed it — both are normal,
+ * not errors, so this is a no-op rather than a throw.
+ */
+export function trackMetaEvent(event: "Lead", params?: Record<string, unknown>) {
+  if (typeof window === "undefined") return;
+  const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+  if (typeof fbq === "function") fbq("track", event, params);
+}
+
 export function MetaPixelRouteEvents() {
   const pathname = usePathname();
   const searchParams = useSearchParams();

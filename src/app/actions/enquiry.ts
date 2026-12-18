@@ -12,8 +12,15 @@ import {
   type EnquiryState,
 } from "@/lib/enquiry-state";
 
-/** Minimum time a genuine person needs to complete the form. */
-const MIN_FILL_MS = 2500;
+/**
+ * Minimum time a genuine person needs to complete the form.
+ *
+ * Deliberately low. A visitor using browser autofill can finish in under two
+ * seconds, and a flagged enquiry sends no notification email — so a false
+ * positive still goes unanswered in practice even though it is now stored.
+ * Bots post in milliseconds, so this catches them without catching people.
+ */
+const MIN_FILL_MS = 1500;
 
 export async function submitEnquiry(
   _prev: EnquiryState,
@@ -34,16 +41,15 @@ export async function submitEnquiry(
   const data = parsed.data;
 
   // --- Spam protection -----------------------------------------------------
-  // Honeypot and a submit-speed check. Both fail silently with a success
-  // response so a bot gets no signal about why it was rejected.
-  const silentSuccess: EnquiryState = {
-    status: "success",
-    message: "Thank you — your enquiry has been received.",
-    errors: {},
-    values: emptyEnquiryValues,
-  };
-  if (data.company && data.company.trim().length > 0) return silentSuccess;
-  if (data.elapsed > 0 && data.elapsed < MIN_FILL_MS) return silentSuccess;
+  // A tripped check flags the enquiry rather than discarding it. Discarding
+  // lost real customers: the response said "received" while nothing was
+  // stored, so neither the visitor nor the office ever knew. Saving it with
+  // status SPAM keeps the bot starved of any signal — the response is
+  // identical either way — while leaving a false positive sitting in the
+  // dashboard's Spam tab where it can be recovered.
+  const suspectedSpam =
+    (data.rpmRef !== undefined && data.rpmRef.trim().length > 0) ||
+    (data.elapsed > 0 && data.elapsed < MIN_FILL_MS);
 
   // --- Rate limiting -------------------------------------------------------
   const ip = await clientIp();
@@ -99,13 +105,16 @@ export async function submitEnquiry(
         sourcePath: data.sourcePath,
         ipHash: await clientFingerprint(),
         userAgent,
-        status: "NEW",
+        status: suspectedSpam ? "SPAM" : "NEW",
       },
     });
 
     // Email is best-effort: a failed SMTP call must never lose the enquiry,
-    // which is already safely stored above.
-    await sendEnquiryNotification(enquiry.id).catch(() => undefined);
+    // which is already safely stored above. Flagged submissions are stored
+    // but not notified, so the inbox stays usable.
+    if (!suspectedSpam) {
+      await sendEnquiryNotification(enquiry.id).catch(() => undefined);
+    }
 
     return {
       status: "success",
