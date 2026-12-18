@@ -63,9 +63,9 @@ export default async function GuidesPage({ searchParams }: Props) {
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
       <PageHero
-        eyebrow="Travel guides"
+        eyebrow={page?.heroEyebrow ?? "Travel guides"}
         title={page?.title ?? "Travel guides"}
-        intro="Practical notes on choosing a vehicle, understanding how journeys are priced, and planning travel for a group."
+        intro={page?.heroIntro ?? "Practical notes on choosing a vehicle, understanding how journeys are priced, and planning travel for a group."}
         crumbs={CRUMBS}
         size="compact"
         priority

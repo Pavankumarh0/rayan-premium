@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { getResource } from "@/lib/resources";
 import { relationOptions, toFormValues } from "@/lib/resource-db";
 import { PageHeader } from "@/components/ui";
+import { listImageOptions } from "@/lib/image-options";
 import { ResourceForm } from "../resource-form";
 
 type Props = { params: Promise<{ resource: string }> };
@@ -23,7 +24,10 @@ export default async function NewResourcePage({ params }: Props) {
   if (!def) notFound();
 
   await requireUser();
-  const relations = await relationOptions(def);
+  const [relations, imageOptions] = await Promise.all([
+    relationOptions(def),
+    listImageOptions(),
+  ]);
 
   return (
     <>
@@ -44,6 +48,7 @@ export default async function NewResourcePage({ params }: Props) {
         values={toFormValues(def, null)}
         relations={relations}
         siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}
+        imageOptions={imageOptions}
       />
     </>
   );

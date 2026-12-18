@@ -41,9 +41,9 @@ export default async function ContactPage() {
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
       <PageHero
-        eyebrow="Contact"
+        eyebrow={page?.heroEyebrow ?? "Contact"}
         title={page?.title ?? "Request a quote"}
-        intro="Share your travel dates, group size, pickup location and destination to receive availability details and a rental quotation."
+        intro={page?.heroIntro ?? "Share your travel dates, group size, pickup location and destination to receive availability details and a rental quotation."}
         crumbs={CRUMBS}
         size="compact"
         priority

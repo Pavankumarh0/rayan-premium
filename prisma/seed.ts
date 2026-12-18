@@ -1295,6 +1295,8 @@ async function upsertPage(
     metaTitle?: string;
     metaDescription?: string;
     ogImage?: string;
+    heroEyebrow?: string;
+    heroIntro?: string;
     sortOrder?: number;
   },
   sections: SectionSeed[],
@@ -1309,6 +1311,8 @@ async function upsertPage(
     metaTitle: page.metaTitle ?? null,
     metaDescription: page.metaDescription ?? null,
     ogImage: page.ogImage ?? null,
+    heroEyebrow: page.heroEyebrow ?? null,
+    heroIntro: page.heroIntro ?? null,
     sortOrder: page.sortOrder ?? 0,
   };
 
@@ -1690,11 +1694,21 @@ async function seedPages() {
     title: string;
     metaTitle: string;
     metaDescription: string;
+    /**
+     * The hero band wording. Seeded with exactly what the route used to
+     * hardcode, so the dashboard shows an editor the sentence that is really
+     * on the page instead of an empty box they would have to guess at.
+     */
+    heroEyebrow?: string;
+    heroIntro?: string;
     sections?: SectionSeed[];
   }> = [
     {
       slug: "fleet",
       title: "Our fleet",
+      heroEyebrow: "The fleet",
+      heroIntro:
+        "Chauffeur-driven travel arrangements for individuals, families, business teams, tourists and event organisers, designed around your travel plans and destinations.",
       metaTitle: "Our fleet — Force Urbania DX rental in Chennai",
       metaDescription:
         "Chauffeur-driven Force Urbania DX rental in Chennai for weddings, corporate travel, airport transfers, family tours, pilgrimages and film production.",
@@ -1702,6 +1716,9 @@ async function seedPages() {
     {
       slug: "services",
       title: "Services",
+      heroEyebrow: "Services",
+      heroIntro:
+        "From wedding celebrations to business travel and family holidays, discover chauffeur-driven Urbania DX rental services in Chennai designed around your group, destination and occasion.",
       metaTitle: "Services — Urbania DX rental in Chennai",
       metaDescription:
         "Chauffeur-driven Urbania DX travel for weddings, corporate groups, airport transfers, pilgrimage tours, family holidays, and film and media production.",
@@ -1709,6 +1726,9 @@ async function seedPages() {
     {
       slug: "outstation",
       title: "Outstation travel",
+      heroEyebrow: "Outstation",
+      heroIntro:
+        "Chauffeur-driven Urbania rentals for outstation journeys from Chennai to destinations across Tamil Nadu and other parts of India, subject to availability and route requirements.",
       metaTitle: "Outstation Urbania DX rental from Chennai",
       metaDescription:
         "Chauffeur-driven Urbania rentals for outstation journeys from Chennai to destinations across Tamil Nadu and other parts of India.",
@@ -1745,6 +1765,9 @@ async function seedPages() {
     {
       slug: "gallery",
       title: "Gallery",
+      heroEyebrow: "Gallery",
+      heroIntro:
+        "Exterior, interior and onboard amenity photographs of the Force Urbania DX.",
       metaTitle: "Gallery — Force Urbania DX",
       metaDescription:
         "Exterior, interior and onboard amenity photographs of the Force Urbania DX.",
@@ -1752,6 +1775,9 @@ async function seedPages() {
     {
       slug: "guides",
       title: "Blog",
+      heroEyebrow: "Travel guides",
+      heroIntro:
+        "Practical notes on choosing a vehicle, understanding how journeys are priced, and planning travel for a group.",
       sections: FAQ_ON_BLOG,
       metaTitle: "Blog — travel notes from Rayan Premium Mobility",
       metaDescription:
@@ -1760,6 +1786,9 @@ async function seedPages() {
     {
       slug: "contact",
       title: "Contact",
+      heroEyebrow: "Contact",
+      heroIntro:
+        "Share your travel dates, group size, pickup location and destination to receive availability details and a rental quotation.",
       metaTitle: "Contact — request an Urbania DX rental quotation",
       metaDescription:
         "Share your travel dates, group size, pickup location and destination to receive availability details and a rental quotation from Rayan Premium Mobility.",
@@ -1770,6 +1799,9 @@ async function seedPages() {
     {
       slug: "tariffs",
       title: "Tariffs",
+      heroEyebrow: "Tariffs",
+      heroIntro:
+        "Indicative rates to help you plan. The binding figure is always the written quote issued for your specific journey.",
       metaTitle: "Urbania DX rental tariff in Chennai",
       metaDescription:
         "Indicative local and outstation rates for chauffeur-driven Force Urbania DX rental in Chennai. Confirm the final figure in writing before you travel.",

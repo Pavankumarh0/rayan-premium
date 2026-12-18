@@ -62,9 +62,9 @@ export default async function TariffsPage() {
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
       <PageHero
-        eyebrow="Tariffs"
+        eyebrow={page?.heroEyebrow ?? "Tariffs"}
         title={page?.title ?? "Tariffs"}
-        intro="Indicative rates to help you plan. The binding figure is always the written quote issued for your specific journey."
+        intro={page?.heroIntro ?? "Indicative rates to help you plan. The binding figure is always the written quote issued for your specific journey."}
         crumbs={CRUMBS}
         priority
       />

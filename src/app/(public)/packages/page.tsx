@@ -43,9 +43,9 @@ export default async function PackagesPage() {
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
       <PageHero
-        eyebrow="Packages"
+        eyebrow={page?.heroEyebrow ?? "Packages"}
         title={page?.title ?? "Tour packages"}
-        intro="Multi-day itineraries with the vehicle and chauffeur for the whole trip. Each one lists exactly what is included and what is not."
+        intro={page?.heroIntro ?? "Multi-day itineraries with the vehicle and chauffeur for the whole trip. Each one lists exactly what is included and what is not."}
         crumbs={CRUMBS}
         priority
       />

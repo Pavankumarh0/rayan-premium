@@ -9,6 +9,7 @@ import { parseJson } from "@/lib/json";
 import { cellsSchema, columnsSchema } from "@/lib/validation";
 import { findRow, relationOptions, toFormValues } from "@/lib/resource-db";
 import { PageHeader } from "@/components/ui";
+import { listImageOptions } from "@/lib/image-options";
 import { ResourceForm } from "../resource-form";
 import { deleteResource } from "../actions";
 import { TariffRows } from "./tariff-rows";
@@ -36,9 +37,10 @@ export default async function EditResourcePage({ params, searchParams }: Props) 
 
   await requireUser();
 
-  const [row, relations, query] = await Promise.all([
+  const [row, relations, imageOptions, query] = await Promise.all([
     findRow(def, id),
     relationOptions(def),
+    listImageOptions(),
     searchParams,
   ]);
   if (!row) notFound();
@@ -113,6 +115,7 @@ export default async function EditResourcePage({ params, searchParams }: Props) 
         values={toFormValues(def, row)}
         relations={relations}
         siteUrl={siteUrl}
+        imageOptions={imageOptions}
       />
 
       {/*

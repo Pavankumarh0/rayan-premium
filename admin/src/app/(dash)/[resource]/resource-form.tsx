@@ -15,6 +15,7 @@ import {
   TextField,
   TextareaField,
 } from "@/components/form";
+import { ImageField, type ImageOption } from "@/components/image-field";
 import { saveResource } from "./actions";
 
 /**
@@ -31,6 +32,7 @@ export function ResourceForm({
   values,
   relations,
   siteUrl,
+  imageOptions,
 }: {
   resource: string;
   id: string | null;
@@ -39,6 +41,8 @@ export function ResourceForm({
   relations: RelationOptions;
   /** Where image paths resolve — the public site, not this dashboard. */
   siteUrl: string;
+  /** Every image already on the site, so a path never has to be typed. */
+  imageOptions: ImageOption[];
 }) {
   return (
     <FormShell action={saveResource} initialState={initialFormState}>
@@ -60,6 +64,7 @@ export function ResourceForm({
                       relations={relations}
                       state={state}
                       siteUrl={siteUrl}
+                      imageOptions={imageOptions}
                     />
                   ))}
                 </div>
@@ -87,12 +92,14 @@ function Control({
   relations,
   state,
   siteUrl,
+  imageOptions,
 }: {
   field: FieldDef;
   values: FormValues;
   relations: RelationOptions;
   state: FormState;
   siteUrl: string;
+  imageOptions: ImageOption[];
 }) {
   const error = state.errors[field.k];
 
@@ -123,6 +130,8 @@ function Control({
           error={error}
           required={field.required}
           siteUrl={siteUrl}
+          options={imageOptions}
+          ratioHint={field.ratioHint}
         />
       );
 
@@ -254,64 +263,3 @@ function parseList<T>(raw: string): T[] {
  * site, which is a different origin from this dashboard, so it is resolved
  * against the site URL rather than against the page it is rendered on.
  */
-function ImageField({
-  name,
-  label,
-  defaultValue,
-  hint,
-  error,
-  required,
-  siteUrl,
-}: {
-  name: string;
-  label: string;
-  defaultValue: string;
-  hint?: string;
-  error?: string;
-  required?: boolean;
-  siteUrl: string;
-}) {
-  const [value, setValue] = useState(defaultValue);
-  const [broken, setBroken] = useState(false);
-  const showable = value.startsWith("/") || /^https?:\/\//i.test(value);
-  const src = value.startsWith("/") ? `${siteUrl.replace(/\/$/, "")}${value}` : value;
-
-  return (
-    <Field label={label} htmlFor={name} hint={hint} error={error} required={required} span>
-      <div className="flex items-start gap-3">
-        {showable && !broken ? (
-          <span className="border-line bg-surface-sunken relative block h-16 w-24 shrink-0 overflow-hidden rounded border">
-            <Image
-              src={src}
-              alt=""
-              fill
-              sizes="96px"
-              unoptimized
-              className="object-cover"
-              onError={() => setBroken(true)}
-            />
-          </span>
-        ) : null}
-        <input
-          id={name}
-          name={name}
-          type="text"
-          value={value}
-          onChange={(event) => {
-            setValue(event.target.value);
-            setBroken(false);
-          }}
-          placeholder="/images/example.jpg"
-          aria-invalid={error ? true : undefined}
-          className="input"
-        />
-      </div>
-      {showable && broken ? (
-        <span className="hint text-danger">
-          Nothing loads from that path. Check the spelling, or that the file exists in the public
-          site&rsquo;s <code>public/</code> folder.
-        </span>
-      ) : null}
-    </Field>
-  );
-}

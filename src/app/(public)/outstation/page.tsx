@@ -37,10 +37,17 @@ export default async function OutstationPage() {
     <>
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
+      {/* Every value here is editable in the dashboard under Pages -> Outstation.
+          The literals are fallbacks for a page nobody has edited yet. */}
       <PageHero
-        eyebrow="Outstation"
+        eyebrow={page?.heroEyebrow ?? "Outstation"}
         title={page?.title ?? "Outstation routes"}
-        intro="Chauffeur-driven Urbania rentals for outstation journeys from Chennai to destinations across Tamil Nadu and other parts of India, subject to availability and route requirements."
+        intro={
+          page?.heroIntro ??
+          "Chauffeur-driven Urbania rentals for outstation journeys from Chennai to destinations across Tamil Nadu and other parts of India, subject to availability and route requirements."
+        }
+        image={page?.heroImage}
+        imageAlt={page?.heroImageAlt}
         crumbs={CRUMBS}
         priority
       />

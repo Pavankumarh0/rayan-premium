@@ -255,12 +255,14 @@ export function DestinationCard({ destination }: { destination: DestinationCardD
 
   return (
     <article className="group relative isolate overflow-hidden rounded-md">
-      <div className="media-frame scrim-bottom aspect-[5/4] sm:aspect-[4/3]">
+      {/* 16:9 — landmark covers are landscape photographs, and a 4:3 frame
+          cropped the top off most of them. */}
+      <div className="media-frame scrim-bottom aspect-video">
         {destination.heroImage ? (
           <Image
             src={destination.heroImage}
             alt={destination.heroImageAlt || destination.name}
-            width={720}
+            width={960}
             height={540}
             loading="lazy"
             sizes="(min-width: 1280px) 320px, (min-width: 768px) 45vw, 92vw"

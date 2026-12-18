@@ -37,9 +37,9 @@ export default async function ServicesPage() {
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
       <PageHero
-        eyebrow="Services"
+        eyebrow={page?.heroEyebrow ?? "Services"}
         title={page?.title ?? "Services"}
-        intro="From wedding celebrations to business travel and family holidays, discover chauffeur-driven Urbania DX rental services in Chennai designed around your group, destination and occasion."
+        intro={page?.heroIntro ?? "From wedding celebrations to business travel and family holidays, discover chauffeur-driven Urbania DX rental services in Chennai designed around your group, destination and occasion."}
         crumbs={CRUMBS}
         priority
       />

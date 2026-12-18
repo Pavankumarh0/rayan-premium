@@ -9,6 +9,7 @@ import {
   TextField,
   TextareaField,
 } from "@/components/form";
+import { ImageField, type ImageOption } from "@/components/image-field";
 import { savePage } from "../actions";
 
 /**
@@ -21,6 +22,7 @@ import { savePage } from "../actions";
 export function PageSettingsForm({
   page,
   siteUrl,
+  imageOptions,
 }: {
   page: {
     id: string;
@@ -35,8 +37,13 @@ export function PageSettingsForm({
     ogImage: string;
     canonicalUrl: string;
     noindex: boolean;
+    heroEyebrow: string;
+    heroIntro: string;
+    heroImage: string;
+    heroImageAlt: string;
   };
   siteUrl: string;
+  imageOptions: ImageOption[];
 }) {
   return (
     <FormShell action={savePage} initialState={initialFormState}>
@@ -104,6 +111,48 @@ export function PageSettingsForm({
                   defaultValue={String(page.sortOrder)}
                   hint="Lower numbers come first in listings."
                   error={state.errors.sortOrder}
+                />
+              </div>
+            </section>
+
+            <section className="card card-pad">
+              <h2 className="border-line mb-4 border-b pb-2 text-base">Hero band</h2>
+              <p className="text-ink-faint mb-4 text-sm">
+                The band at the top of this page. Leave a field empty to keep the wording built
+                into the website — clearing it does not blank the hero.
+              </p>
+              <div className="field-grid">
+                <TextField
+                  name="heroEyebrow"
+                  label="Eyebrow"
+                  defaultValue={page.heroEyebrow}
+                  hint="The small line above the title."
+                  error={state.errors.heroEyebrow}
+                />
+                <TextareaField
+                  name="heroIntro"
+                  label="Intro paragraph"
+                  defaultValue={page.heroIntro}
+                  hint="The sentence under the title. Two or three lines reads best."
+                  rows={3}
+                  error={state.errors.heroIntro}
+                />
+                <ImageField
+                  name="heroImage"
+                  label="Background photograph"
+                  defaultValue={page.heroImage}
+                  hint="Optional. With one the band turns dark and the type goes white."
+                  siteUrl={siteUrl}
+                  options={imageOptions}
+                  error={state.errors.heroImage}
+                />
+                <TextField
+                  name="heroImageAlt"
+                  label="Background photograph alt text"
+                  defaultValue={page.heroImageAlt}
+                  hint="Describe the photograph for screen readers."
+                  span
+                  error={state.errors.heroImageAlt}
                 />
               </div>
             </section>

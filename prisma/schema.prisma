@@ -82,6 +82,16 @@ model Page {
   canonicalUrl    String?
   noindex         Boolean @default(false)
 
+  /// Hero band copy for the route this page backs. Every listing route used to
+  /// hardcode its eyebrow and intro paragraph, so the dashboard could change a
+  /// page's title and SEO but not the sentence visitors actually read. Null
+  /// falls back to the wording built into the route, so a page nobody has
+  /// edited renders exactly as before.
+  heroEyebrow  String?
+  heroIntro    String?
+  heroImage    String?
+  heroImageAlt String?
+
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

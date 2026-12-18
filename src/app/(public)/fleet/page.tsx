@@ -52,10 +52,13 @@ export default async function FleetPage({ searchParams }: Props) {
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
       <PageHero
-        eyebrow="The fleet"
+        eyebrow={page?.heroEyebrow ?? "The fleet"}
         title={activeCategory ? activeCategory.name : (page?.title ?? "Our fleet")}
         intro={
+          // A filtered view describes its own category first; the page-level
+          // intro only speaks for the unfiltered listing.
           activeCategory?.description ??
+          page?.heroIntro ??
           "Chauffeur-driven travel arrangements for individuals, families, business teams, tourists and event organisers, designed around your travel plans and destinations."
         }
         crumbs={CRUMBS}

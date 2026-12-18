@@ -195,6 +195,15 @@ export const pageSchema = z.object({
   status: statusSchema,
   canonicalUrl: optionalText(500),
   sortOrder: sortOrderSchema,
+  /**
+   * Hero band. Empty clears the override and the route falls back to its own
+   * built-in wording, so clearing a field is never the same as blanking the
+   * hero.
+   */
+  heroEyebrow: optionalText(80),
+  heroIntro: optionalText(600),
+  heroImage: optionalText(500),
+  heroImageAlt: optionalText(300),
   ...seoFields,
 });
 

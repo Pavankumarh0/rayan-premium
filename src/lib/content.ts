@@ -53,6 +53,14 @@ export type PageRecord = {
   title: string;
   template: string;
   canonicalUrl: string | null;
+  /**
+   * Hero band copy. Null means the route's own built-in wording is used, so a
+   * page nobody has edited is unchanged.
+   */
+  heroEyebrow: string | null;
+  heroIntro: string | null;
+  heroImage: string | null;
+  heroImageAlt: string | null;
   updatedAt: Date;
   sections: SectionRecord[];
 } & SeoFields;

@@ -14,6 +14,7 @@ import { requireUser } from "@/lib/auth";
 import { describeSection, findPage, sectionChoices } from "@/lib/pages-db";
 import { getSectionDef } from "@/lib/sections";
 import { PageHeader } from "@/components/ui";
+import { listImageOptions } from "@/lib/image-options";
 import { PageSettingsForm } from "./page-settings-form";
 import {
   addSectionAction,
@@ -38,7 +39,11 @@ export default async function PageEditor({ params, searchParams }: Props) {
   await requireUser();
 
   const { id } = await params;
-  const [page, query] = await Promise.all([findPage(id), searchParams]);
+  const [page, imageOptions, query] = await Promise.all([
+    findPage(id),
+    listImageOptions(),
+    searchParams,
+  ]);
   if (!page) notFound();
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -235,8 +240,13 @@ export default async function PageEditor({ params, searchParams }: Props) {
           ogImage: page.ogImage ?? "",
           canonicalUrl: page.canonicalUrl ?? "",
           noindex: page.noindex,
+          heroEyebrow: page.heroEyebrow ?? "",
+          heroIntro: page.heroIntro ?? "",
+          heroImage: page.heroImage ?? "",
+          heroImageAlt: page.heroImageAlt ?? "",
         }}
         siteUrl={siteUrl}
+        imageOptions={imageOptions}
       />
 
       {page.isSystem ? (

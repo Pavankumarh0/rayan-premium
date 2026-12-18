@@ -26,7 +26,17 @@ import {
  */
 
 export type FieldDef =
-  | { k: string; t: "text" | "slug" | "image" | "link"; label: string; hint?: string; span?: boolean; required?: boolean; placeholder?: string }
+  | {
+      k: string;
+      t: "text" | "slug" | "image" | "link";
+      label: string;
+      hint?: string;
+      span?: boolean;
+      required?: boolean;
+      placeholder?: string;
+      /** Images only: the aspect ratio the website crops to, e.g. "16:9". */
+      ratioHint?: string;
+    }
   | { k: string; t: "textarea" | "richtext"; label: string; hint?: string; rows?: number }
   | { k: string; t: "number"; label: string; hint?: string }
   | { k: string; t: "select"; label: string; hint?: string; options: Array<{ value: string; label: string }> }
@@ -267,8 +277,15 @@ export const RESOURCES: ResourceDef[] = [
       {
         heading: "Photography",
         fields: [
-          { k: "heroImage", t: "image", label: "Main image", span: true },
-          { k: "heroImageAlt", t: "text", label: "Main image alt text", span: true },
+          {
+            k: "heroImage",
+            t: "image",
+            label: "Cover image",
+            hint: "The landmark photograph shown on the Outstation listing and at the top of this route's page.",
+            span: true,
+            ratioHint: "16:9",
+          },
+          { k: "heroImageAlt", t: "text", label: "Cover image alt text", span: true },
         ],
       },
       {

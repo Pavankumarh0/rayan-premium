@@ -45,9 +45,9 @@ export default async function GalleryPage({ searchParams }: Props) {
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
       <PageHero
-        eyebrow="Gallery"
+        eyebrow={page?.heroEyebrow ?? "Gallery"}
         title={active ? active.name : (page?.title ?? "Gallery")}
-        intro="Exterior, interior and onboard amenity photographs of the Force Urbania DX."
+        intro={page?.heroIntro ?? "Exterior, interior and onboard amenity photographs of the Force Urbania DX."}
         crumbs={CRUMBS}
         size="compact"
         priority
