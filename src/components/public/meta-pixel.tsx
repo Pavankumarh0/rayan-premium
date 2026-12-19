@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { readConsent } from "./consent";
 
 /**
  * Meta Pixel events.
@@ -33,15 +34,23 @@ type PixelWindow = Window & { fbq?: Fbq; __rpmMetaQueue?: unknown[][] };
  * landing page would never be reported at all. Held events are flushed by the
  * base code right after its own PageView (see analytics.tsx).
  *
+ * Cookie consent (see consent.ts):
+ *   - declined: the event is dropped, never held.
+ *   - not answered yet: the event is held, and sent only if the visitor then
+ *     accepts — so an enquiry sent before answering the banner still counts.
+ *   - PageView is never held: the base code sends one for the page the
+ *     visitor is on when it loads, so a held one would double-count it.
+ *
  * With no pixel configured the queue is simply never read, so this is safe to
  * call unconditionally.
  */
 export function trackMetaEvent(event: MetaEvent, params?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
+  if (readConsent() === "denied") return;
   const w = window as PixelWindow;
   const args: unknown[] = params ? ["track", event, params] : ["track", event];
   if (typeof w.fbq === "function") w.fbq(...args);
-  else (w.__rpmMetaQueue ??= []).push(args);
+  else if (event !== "PageView") (w.__rpmMetaQueue ??= []).push(args);
 }
 
 // ---------------------------------------------------------------------------

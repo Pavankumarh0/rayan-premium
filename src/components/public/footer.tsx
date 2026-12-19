@@ -5,6 +5,7 @@ import { getSiteMenus, getSiteSettings, contactLinks } from "@/lib/site";
 import { formatAddress, settingOrNull, settingText } from "@/lib/settings";
 import type { NavNode } from "@/lib/content";
 import { Wordmark } from "./wordmark";
+import { CookieSettingsButton } from "./consented-analytics";
 import { SOCIAL_ICONS, type SocialIconName } from "@/components/ui/social-icons";
 
 const SOCIALS: Array<{ key: string; label: string; icon: SocialIconName }> = [
@@ -42,6 +43,14 @@ function FooterColumn({ title, items }: { title: string; items: NavNode[] }) {
 
 export async function Footer() {
   const [settings, menus] = await Promise.all([getSiteSettings(), getSiteMenus()]);
+  // Same sources the layout's <Analytics> reads: with no tag configured there
+  // is no banner to reopen, so no link to it either.
+  const trackingConfigured = Boolean(
+    settingOrNull(settings, "seo.metaPixelId") ??
+      process.env.NEXT_PUBLIC_META_PIXEL_ID ??
+      settingOrNull(settings, "seo.gaMeasurementId") ??
+      settingOrNull(settings, "seo.gtmId"),
+  );
   const contact = contactLinks(settings);
 
   const brandName = settingText(settings, "brand.name") || "Rayan Premium Mobility";
@@ -192,7 +201,7 @@ export async function Footer() {
             © {new Date().getFullYear()} {brandName}. All rights reserved.
           </p>
 
-          {menus.legal.length > 0 ? (
+          {menus.legal.length > 0 || trackingConfigured ? (
             <nav aria-label="Legal">
               <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 {menus.legal.map((item) => (
@@ -205,6 +214,11 @@ export async function Footer() {
                     </Link>
                   </li>
                 ))}
+                {trackingConfigured ? (
+                  <li>
+                    <CookieSettingsButton className="text-on-light-faint hover:text-brand-dim text-micro cursor-pointer transition-colors" />
+                  </li>
+                ) : null}
               </ul>
             </nav>
           ) : null}
