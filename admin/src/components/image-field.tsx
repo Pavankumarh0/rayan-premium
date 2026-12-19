@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ImageIcon, Upload, X } from "lucide-react";
 import { Field } from "@/components/form";
 import { uploadImage } from "@/app/actions/upload-image";
+import { prepareImage } from "@/lib/prepare-image";
 
 export type ImageOption = { url: string; label: string; group: string };
 
@@ -77,9 +78,11 @@ export function ImageField({
 
   function upload(file: File) {
     setUploadError(null);
-    const body = new FormData();
-    body.set("file", file);
     startUpload(async () => {
+      // Shrunk to web size first: a phone photograph straight off the camera
+      // is over Vercel's 4.5 MB request limit and far too heavy for a page.
+      const body = new FormData();
+      body.set("file", await prepareImage(file));
       const result = await uploadImage(body);
       if ("error" in result) setUploadError(result.error);
       else choose(result.url);
@@ -127,7 +130,7 @@ export function ImageField({
         <input
           ref={fileRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,image/svg+xml"
+          accept="image/jpeg,image/png,image/webp,image/avif"
           className="sr-only"
           aria-hidden="true"
           tabIndex={-1}

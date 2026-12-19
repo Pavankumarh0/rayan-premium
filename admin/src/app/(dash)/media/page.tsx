@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { AlertCircle, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { UploadForm } from "./upload-form";
 import { CopyUrl } from "./copy-url";
-import { isMediaConfigured, listMedia } from "@/lib/media";
+import { listMedia } from "@/lib/media";
 import { deleteMedia } from "./actions";
 
 export const metadata: Metadata = { title: "Media" };
@@ -20,55 +20,35 @@ function size(bytes: number): string {
 export default async function MediaPage() {
   await requireUser();
 
-  const configured = isMediaConfigured();
   const items = await listMedia();
+  // Files are served by the public site, so thumbnails load from there.
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
   return (
     <>
       <PageHeader
         title="Media"
-        description="Upload an image here, then paste its address into any image field on the site."
+        description="Every image uploaded from the dashboard, stored in the site\u2019s own database."
       />
 
-      {!configured ? (
-        <div className="notice notice-warn mb-5">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-medium">Uploads are not set up yet.</p>
-            <p className="mt-1 text-sm">
-              Images need somewhere to live. The site runs on serverless, where the filesystem is
-              read-only and discarded between requests, so a file cannot simply be saved into the
-              project — it would vanish, and would never have been visible to anyone else.
-            </p>
-            <p className="mt-2 text-sm">To finish the setup, once:</p>
-            <ol className="mt-1 ml-5 list-decimal text-sm">
-              <li>In Vercel, open this project, then Storage, then create a Blob store.</li>
-              <li>
-                Vercel adds a <code>BLOB_READ_WRITE_TOKEN</code> to that project automatically.
-              </li>
-              <li>Copy the same variable into the dashboard project, then redeploy both.</li>
-            </ol>
-            <p className="mt-2 text-sm">
-              Until then images can still be used, by committing them to the public site&rsquo;s{" "}
-              <code>public/</code> folder and typing the path by hand.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <section className="card card-pad mb-5">
-          <h2 className="border-line mb-4 border-b pb-2 text-base">Upload</h2>
-          <UploadForm />
-        </section>
-      )}
+      <section className="card card-pad mb-5">
+        <h2 className="border-line mb-4 border-b pb-2 text-base">Upload</h2>
+        <UploadForm />
+        <p className="text-ink-faint mt-3 text-sm">
+          Every image field on the dashboard also has its own Upload button, so you rarely need
+          to come here first. Photographs are resized to the web size in your browser before
+          they are sent.
+        </p>
+      </section>
 
-      {configured && items.length === 0 ? (
+      {items.length === 0 ? (
         <EmptyState
           title="Nothing uploaded yet"
           description="Images you upload appear here with their address, ready to paste into any image field."
         />
       ) : null}
 
-      {configured && items.length > 0 ? (
+      {items.length > 0 ? (
         <section className="card card-pad">
           <h2 className="border-line mb-4 border-b pb-2 text-base">
             Uploaded
@@ -79,10 +59,10 @@ export default async function MediaPage() {
 
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
-              <li key={item.url} className="border-line overflow-hidden rounded-md border">
+              <li key={item.id} className="border-line overflow-hidden rounded-md border">
                 <span className="bg-surface-sunken relative block aspect-[4/3]">
                   <Image
-                    src={item.url}
+                    src={`${siteUrl}${item.url}`}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 280px, 45vw"
@@ -98,7 +78,7 @@ export default async function MediaPage() {
                   <div className="mt-2 flex items-center gap-1">
                     <CopyUrl url={item.url} />
                     <form action={deleteMedia}>
-                      <input type="hidden" name="url" value={item.url} readOnly />
+                      <input type="hidden" name="id" value={item.id} readOnly />
                       <button type="submit" className="btn btn-ghost btn-sm text-danger">
                         <Trash2 size={13} aria-hidden="true" />
                         <span className="sr-only">Delete {item.pathname}</span>

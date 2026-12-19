@@ -1,51 +1,85 @@
 "use client";
 
-import { useState } from "react";
-import { Upload } from "lucide-react";
-import { initialFormState } from "@/lib/form-state";
-import { FormShell } from "@/components/form";
-import { uploadMedia } from "./actions";
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, AlertCircle, Upload } from "lucide-react";
+import { uploadImage } from "@/app/actions/upload-image";
+import { prepareImage } from "@/lib/prepare-image";
 
 /**
- * Picking a file and uploading it.
+ * Uploading straight into the media library.
  *
- * The chosen file's name and size are shown before the upload runs, because
- * the most common mistake is a 12 MB photograph straight off a phone — and
- * the moment to notice that is before waiting for it to transfer.
+ * Goes through the same browser-side resize and the same action as the
+ * Upload button on every image field, so a photograph uploaded here and one
+ * uploaded on a record end up identical.
  */
 export function UploadForm() {
-  const [chosen, setChosen] = useState<{ name: string; mb: string } | null>(null);
+  const router = useRouter();
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [pending, start] = useTransition();
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  function upload(file: File) {
+    setMessage(null);
+    start(async () => {
+      const prepared = await prepareImage(file);
+      const body = new FormData();
+      body.set("file", prepared);
+      const result = await uploadImage(body);
+
+      if ("error" in result) {
+        setMessage({ ok: false, text: result.error });
+      } else {
+        const kb = Math.round(prepared.size / 1024);
+        setMessage({ ok: true, text: `Uploaded (${kb} KB). Its address is ${result.url}` });
+        router.refresh();
+      }
+      if (fileRef.current) fileRef.current.value = "";
+    });
+  }
 
   return (
-    <FormShell action={uploadMedia} initialState={initialFormState}>
-      <div className="field-span">
-        <label htmlFor="file" className="label">
-          Image
-        </label>
-        <input
-          id="file"
-          name="file"
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,image/svg+xml"
-          className="input"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            setChosen(file ? { name: file.name, mb: (file.size / 1024 / 1024).toFixed(1) } : null);
-          }}
-        />
-        <span className="hint">
-          JPEG, PNG, WebP, AVIF or SVG, up to 8 MB. Anything much above 1 MB will slow the page
-          down, so resize large photographs first.
-        </span>
+    <div>
+      <label htmlFor="media-file" className="label">
+        Image
+      </label>
+      <input
+        ref={fileRef}
+        id="media-file"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        className="input"
+        disabled={pending}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) upload(file);
+        }}
+      />
+      <span className="hint">
+        JPEG, PNG, WebP or AVIF. Large photographs are resized to web size automatically — send
+        the original, there is no need to shrink it first.
+      </span>
 
-        {chosen ? (
-          <p className={`mt-2 text-sm ${Number(chosen.mb) > 1 ? "text-warn" : "text-ink-muted"}`}>
-            <Upload size={13} aria-hidden="true" className="mr-1 inline" />
-            {chosen.name} — {chosen.mb} MB
-            {Number(chosen.mb) > 1 ? " (large; consider resizing)" : ""}
-          </p>
-        ) : null}
-      </div>
-    </FormShell>
+      {pending ? (
+        <p className="text-ink-muted mt-2 text-sm">
+          <Upload size={13} aria-hidden="true" className="mr-1 inline" />
+          Resizing and uploading…
+        </p>
+      ) : null}
+
+      {message ? (
+        <p
+          role={message.ok ? "status" : "alert"}
+          className={`mt-2 flex items-start gap-1.5 text-sm ${message.ok ? "text-success" : "text-danger"}`}
+        >
+          {message.ok ? (
+            <CheckCircle2 size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+          ) : (
+            <AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+          )}
+          <span className="break-all">{message.text}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }

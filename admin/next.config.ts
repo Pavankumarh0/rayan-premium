@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
   // clear a published advisory. It records how the upgrade was performed.
   experimental: {
     agentUpgrade: "security",
+    serverActions: {
+      // Image uploads travel through a server action. The default is 1 MB;
+      // the browser shrinks photographs to a few hundred KB first, and this
+      // leaves headroom while staying under Vercel's 4.5 MB request limit.
+      bodySizeLimit: "4mb",
+    },
   },
 
   turbopack: {

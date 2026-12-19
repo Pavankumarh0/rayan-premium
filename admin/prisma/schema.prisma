@@ -637,3 +637,21 @@ model MediaAsset {
 
   @@index([createdAt])
 }
+
+/// An image uploaded from the dashboard, stored in this database.
+///
+/// Kept here rather than in a separate storage service at the client's
+/// request: one database, nothing else to provision or pay for. The browser
+/// shrinks each photograph to the web size before sending it, so a row is a
+/// few hundred kilobytes, not a camera original. The public site serves the
+/// bytes from /media/<id>.
+model MediaFile {
+  id          String   @id @default(cuid())
+  filename    String
+  contentType String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
