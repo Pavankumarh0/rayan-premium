@@ -11,6 +11,7 @@ import { SectionHeading } from "@/components/public/section-heading";
 import { CtaSection } from "@/components/public/cta-section";
 import { SectionRenderer } from "@/components/public/section-renderer";
 import { JsonLd } from "@/components/ui/json-ld";
+import { MetaViewContent } from "@/components/public/meta-pixel";
 
 const CRUMBS: Crumb[] = [
   { name: "Home", path: "/" },
@@ -59,6 +60,8 @@ export default async function TariffsPage() {
 
   return (
     <>
+      {/* Pricing is the strongest intent signal on the site short of an enquiry. */}
+      <MetaViewContent id="tariffs" name="Tariffs" category="Pricing" />
       <JsonLd data={breadcrumbJsonLd(settings, CRUMBS)} />
 
       <PageHero

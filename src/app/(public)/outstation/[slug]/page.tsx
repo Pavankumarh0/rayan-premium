@@ -19,6 +19,7 @@ import { DestinationCard, VehicleCard } from "@/components/public/cards";
 import { EnquiryForm } from "@/components/public/enquiry-form";
 import { ContactButtons } from "@/components/public/contact-buttons";
 import { JsonLd } from "@/components/ui/json-ld";
+import { MetaViewContent } from "@/components/public/meta-pixel";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -72,6 +73,7 @@ export default async function DestinationPage({ params }: Props) {
 
   return (
     <>
+      <MetaViewContent id={destination.slug} name={destination.name} category="Outstation route" />
       <JsonLd
         data={[
           breadcrumbJsonLd(settings, crumbs),

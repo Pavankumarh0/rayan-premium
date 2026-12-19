@@ -20,6 +20,7 @@ import { PackageCard } from "@/components/public/cards";
 import { EnquiryForm } from "@/components/public/enquiry-form";
 import { ContactButtons } from "@/components/public/contact-buttons";
 import { JsonLd } from "@/components/ui/json-ld";
+import { MetaViewContent } from "@/components/public/meta-pixel";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -64,6 +65,7 @@ export default async function PackagePage({ params }: Props) {
 
   return (
     <>
+      <MetaViewContent id={pkg.slug} name={pkg.name} category="Tour package" />
       <JsonLd
         data={[
           breadcrumbJsonLd(settings, crumbs),

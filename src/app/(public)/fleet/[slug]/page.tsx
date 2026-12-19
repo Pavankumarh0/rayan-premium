@@ -23,6 +23,7 @@ import { EnquiryForm } from "@/components/public/enquiry-form";
 import { ContactButtons } from "@/components/public/contact-buttons";
 import { GalleryGrid } from "@/components/public/gallery-grid";
 import { JsonLd } from "@/components/ui/json-ld";
+import { MetaViewContent } from "@/components/public/meta-pixel";
 import { Icon } from "@/components/ui/icon";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -95,6 +96,7 @@ export default async function VehiclePage({ params }: Props) {
 
   return (
     <>
+      <MetaViewContent id={vehicle.slug} name={vehicle.name} category="Vehicle" />
       <JsonLd
         data={[
           breadcrumbJsonLd(settings, crumbs),
