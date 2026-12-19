@@ -50,7 +50,10 @@ export function ImageField({
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const base = siteUrl.replace(/\/$/, "");
-  const toSrc = (v: string) => (v.startsWith("/") ? `${base}${v}` : v);
+  // Uploaded images are served by the dashboard too, so they preview from
+  // here; other root paths are files in the public site's public/ folder.
+  const toSrc = (v: string) =>
+    v.startsWith("/media/") ? v : v.startsWith("/") ? `${base}${v}` : v;
   const showable = value.startsWith("/") || /^https?:\/\//i.test(value);
 
   const groups = useMemo(() => {

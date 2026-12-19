@@ -21,8 +21,6 @@ export default async function MediaPage() {
   await requireUser();
 
   const items = await listMedia();
-  // Files are served by the public site, so thumbnails load from there.
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
   return (
     <>
@@ -62,7 +60,7 @@ export default async function MediaPage() {
               <li key={item.id} className="border-line overflow-hidden rounded-md border">
                 <span className="bg-surface-sunken relative block aspect-[4/3]">
                   <Image
-                    src={`${siteUrl}${item.url}`}
+                    src={item.url}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 280px, 45vw"
