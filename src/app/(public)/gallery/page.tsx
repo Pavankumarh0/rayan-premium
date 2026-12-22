@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getSystemPage, listGalleryCategories, listGalleryItems } from "@/lib/content";
 import { getSiteSettings } from "@/lib/site";
 import { breadcrumbJsonLd, buildMetadataWith, type Crumb } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 import { PageHero } from "@/components/public/page-hero";
-import { GalleryGrid } from "@/components/public/gallery-grid";
+import { GalleryBrowser } from "@/components/public/gallery-browser";
 import { CtaSection } from "@/components/public/cta-section";
 import { JsonLd } from "@/components/ui/json-ld";
 
@@ -35,7 +33,8 @@ export default async function GalleryPage({ searchParams }: Props) {
     getSiteSettings(),
     getSystemPage("gallery"),
     listGalleryCategories(),
-    listGalleryItems({ categorySlug: category ?? null }),
+    // Everything, so the filter can switch instantly on the page.
+    listGalleryItems(),
   ]);
 
   const active = categories.find((c) => c.slug === category);
@@ -46,68 +45,18 @@ export default async function GalleryPage({ searchParams }: Props) {
 
       <PageHero
         eyebrow={page?.heroEyebrow ?? "Gallery"}
-        title={active ? active.name : (page?.title ?? "Gallery")}
+        title={page?.title ?? "Gallery"}
         intro={page?.heroIntro ?? "Exterior, interior and onboard amenity photographs of the Force Urbania DX."}
         crumbs={CRUMBS}
         size="compact"
         priority
       />
 
-      {categories.length > 1 ? (
-        <section className="tone-light border-mist-line border-b">
-          <div className="shell py-6">
-            <nav aria-label="Filter the gallery by category">
-              <ul className="flex flex-wrap items-center gap-2">
-                <li>
-                  <Link
-                    href="/gallery"
-                    aria-current={!category ? "page" : undefined}
-                    className={cn(
-                      "inline-flex min-h-10 items-center rounded-sm border px-4 text-small transition-colors",
-                      !category
-                        ? "border-brand bg-brand text-on-light"
-                        : "border-mist-line hover:border-brand text-on-light-muted",
-                    )}
-                  >
-                    All
-                  </Link>
-                </li>
-                {categories
-                  .filter((c) => c._count.items > 0)
-                  .map((c) => (
-                    <li key={c.id}>
-                      <Link
-                        href={`/gallery?category=${c.slug}`}
-                        aria-current={category === c.slug ? "page" : undefined}
-                        className={cn(
-                          "inline-flex min-h-10 items-center gap-2 rounded-sm border px-4 text-small transition-colors",
-                          category === c.slug
-                            ? "border-brand bg-brand text-on-light"
-                            : "border-mist-line hover:border-brand text-on-light-muted",
-                        )}
-                      >
-                        {c.name}
-                        <span className="tabular text-micro opacity-60">{c._count.items}</span>
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            </nav>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="tone-light section">
-        <div className="shell">
-          {items.length === 0 ? (
-            <p className="lede shell-measure text-center">
-              Photographs are being added. Please get in touch to arrange a viewing.
-            </p>
-          ) : (
-            <GalleryGrid items={items} />
-          )}
-        </div>
-      </section>
+      <GalleryBrowser
+        items={items}
+        categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+        initialCategory={active?.slug ?? null}
+      />
 
       <CtaSection
         eyebrow="See it in person"

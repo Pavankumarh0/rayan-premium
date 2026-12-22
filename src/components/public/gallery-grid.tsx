@@ -22,7 +22,7 @@ function isSelfHosted(url: string): boolean {
   return /\.(mp4|webm|ogv)(\?.*)?$/i.test(url) && !/^https?:\/\//i.test(url);
 }
 
-export function GalleryGrid({ items }: { items: GalleryEntry[] }) {
+export function GalleryGrid({ items, animate = false }: { items: GalleryEntry[]; animate?: boolean }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -104,7 +104,11 @@ export function GalleryGrid({ items }: { items: GalleryEntry[] }) {
               // a flat wall of identical squares.
               index % 6 === 0 && "col-span-2 lg:col-span-2 lg:row-span-2",
               index % 6 === 4 && "lg:col-span-2",
+              animate && "animate-[gallery-in_480ms_cubic-bezier(0.2,0.7,0.2,1)_both]",
             )}
+            // A short stagger, capped so a long category is not still
+            // arriving a second later.
+            style={animate ? { animationDelay: `${Math.min(index, 12) * 40}ms` } : undefined}
           >
             <button
               type="button"
