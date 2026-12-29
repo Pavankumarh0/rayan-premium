@@ -2,13 +2,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { getSiteMenus, getSiteSettings, contactLinks } from "@/lib/site";
+import { listGallerySections, type NavNode } from "@/lib/content";
 import { settingOrNull, settingText } from "@/lib/settings";
 import { Wordmark } from "./wordmark";
 import { SiteNav } from "./site-nav";
 
 export async function Header() {
-  const [settings, menus] = await Promise.all([getSiteSettings(), getSiteMenus()]);
+  const [settings, menus, gallery] = await Promise.all([
+    getSiteSettings(),
+    getSiteMenus(),
+    listGallerySections(),
+  ]);
   const contact = contactLinks(settings);
+  const items = withGalleryDropdown(menus.header, gallery);
 
   const brandName = settingText(settings, "brand.name") || "Rayan Premium Mobility";
   const shortName = settingText(settings, "brand.shortName") || brandName;
@@ -53,7 +59,7 @@ export async function Header() {
 
       <SiteNav
         logo={logoSlot}
-        items={menus.header}
+        items={items}
         ctaLabel="Enquire"
         ctaUrl="/contact"
         phoneHref={contact.phoneHref}
@@ -61,4 +67,43 @@ export async function Header() {
       />
     </header>
   );
+}
+
+/**
+ * Turns the header's Gallery link into a dropdown of its categories, so a
+ * visitor goes straight to Interiors or Exteriors instead of a page of every
+ * photograph. Built from the gallery itself rather than from Navigation in the
+ * dashboard, so a new category appears here as soon as it has a photograph.
+ * A Gallery item someone has already given children in the dashboard is left
+ * alone.
+ */
+function withGalleryDropdown(
+  items: NavNode[],
+  sections: Awaited<ReturnType<typeof listGallerySections>>,
+): NavNode[] {
+  if (sections.length < 2) return items;
+  return items.map((item) => {
+    if (item.url.replace(/\/$/, "") !== "/gallery" || item.children.length > 0) return item;
+    return {
+      ...item,
+      children: [
+        ...sections.map((section) => ({
+          id: `${item.id}-${section.slug}`,
+          label: section.name,
+          url: `/gallery/${section.slug}`,
+          description: `${section.count} ${section.count === 1 ? "photograph" : "photographs"}`,
+          openInNewTab: false,
+          children: [],
+        })),
+        {
+          id: `${item.id}-overview`,
+          label: "All categories",
+          url: "/gallery",
+          description: null,
+          openInNewTab: false,
+          children: [],
+        },
+      ],
+    };
+  });
 }

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { getSystemPage, listGalleryCategories, listGalleryItems } from "@/lib/content";
+import { permanentRedirect } from "next/navigation";
+import { getSystemPage, listGallerySections } from "@/lib/content";
 import { getSiteSettings } from "@/lib/site";
 import { breadcrumbJsonLd, buildMetadataWith, type Crumb } from "@/lib/seo";
 import { PageHero } from "@/components/public/page-hero";
-import { GalleryBrowser } from "@/components/public/gallery-browser";
+import { GallerySectionCards } from "@/components/public/gallery-sections";
 import { CtaSection } from "@/components/public/cta-section";
 import { JsonLd } from "@/components/ui/json-ld";
 
@@ -26,18 +27,20 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+/**
+ * The gallery overview: a card per category (Exteriors, Interiors, …), each
+ * opening that category's own page. Photographs are never all on one page.
+ */
 export default async function GalleryPage({ searchParams }: Props) {
+  // The filter used to live in ?category=; keep those links working.
   const { category } = await searchParams;
+  if (category && /^[a-z0-9-]+$/.test(category)) permanentRedirect(`/gallery/${category}`);
 
-  const [settings, page, categories, items] = await Promise.all([
+  const [settings, page, sections] = await Promise.all([
     getSiteSettings(),
     getSystemPage("gallery"),
-    listGalleryCategories(),
-    // Everything, so the filter can switch instantly on the page.
-    listGalleryItems(),
+    listGallerySections(),
   ]);
-
-  const active = categories.find((c) => c.slug === category);
 
   return (
     <>
@@ -52,11 +55,17 @@ export default async function GalleryPage({ searchParams }: Props) {
         priority
       />
 
-      <GalleryBrowser
-        items={items}
-        categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
-        initialCategory={active?.slug ?? null}
-      />
+      <section className="tone-light section">
+        <div className="shell">
+          {sections.length === 0 ? (
+            <p className="lede shell-measure text-center">
+              Photographs are being added. Please get in touch to arrange a viewing.
+            </p>
+          ) : (
+            <GallerySectionCards sections={sections} />
+          )}
+        </div>
+      </section>
 
       <CtaSection
         eyebrow="See it in person"

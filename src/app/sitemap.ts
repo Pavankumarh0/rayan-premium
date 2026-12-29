@@ -82,6 +82,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   push(articles, "/guides", 0.6, "weekly");
   push(articleCategories, "/guides/category", 0.4, "monthly");
 
+  // Gallery category pages, only those with a published photograph (an empty
+  // one is a 404).
+  const galleryCategories = await db.galleryCategory.findMany({
+    where: { items: { some: { status: "PUBLISHED", kind: "IMAGE" } } },
+    select: { slug: true, updatedAt: true },
+  });
+  push(galleryCategories, "/gallery", 0.5, "monthly");
+
   // Deduplicate: a system page slug and a hard-coded route can both produce
   // the same URL, and a duplicate entry is an avoidable sitemap warning.
   const seen = new Set<string>();

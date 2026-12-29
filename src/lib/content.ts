@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { db } from "./db";
 import { parseJson } from "./json";
 import {
@@ -708,6 +709,48 @@ export async function listGalleryCategories() {
     },
   });
 }
+
+export type GalleryCategorySummary = {
+  slug: string;
+  name: string;
+  count: number;
+  cover: { url: string; alt: string } | null;
+};
+
+/**
+ * Gallery categories that have at least one published photograph, in the
+ * dashboard's order, each with its count and a cover (its first photograph).
+ *
+ * Feeds the header's Gallery dropdown, the /gallery overview and the category
+ * switcher, so a category appears everywhere the moment it has a photograph
+ * and disappears when its last one is unpublished. Cached per request, since
+ * the header and the page both ask.
+ */
+export const listGallerySections = cache(async (): Promise<GalleryCategorySummary[]> => {
+  const rows = await db.galleryCategory.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    select: {
+      slug: true,
+      name: true,
+      _count: { select: { items: { where: { ...PUBLISHED, kind: "IMAGE" } } } },
+      items: {
+        where: { ...PUBLISHED, kind: "IMAGE" },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+        take: 1,
+        select: { url: true, alt: true },
+      },
+    },
+  });
+
+  return rows
+    .filter((row) => row._count.items > 0)
+    .map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      count: row._count.items,
+      cover: row.items[0] ?? null,
+    }));
+});
 
 // ---------------------------------------------------------------------------
 // Testimonials — only verified + published records ever reach the public site.
