@@ -3,8 +3,8 @@
  *
  * The brochure is RPM's two-page "More Than a Journey" leaflet; the company
  * profile is their six-page deck (Rayan-Premium-Mobility.pptx) exported to
- * PDF, with the leftover "ORIGINAL RPM LOGO PLACEHOLDER" label removed from
- * its last page. To replace either, overwrite the file under the same name.
+ * PDF exactly as supplied, with no edits. To replace either, overwrite the
+ * file under the same name.
  */
 export const BROCHURES = [
   {
