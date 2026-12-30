@@ -110,9 +110,8 @@ function withGalleryDropdown(
 }
 
 /**
- * Adds a Downloads dropdown listing the brochure, company profile, business
- * portfolio and the original deck (see lib/brochures.ts). Each file opens in a
- * new tab. The parent has no page of its own, so its url is empty: on desktop
+ * Adds a Downloads dropdown listing the files in lib/brochures.ts (the RPM
+ * brochure and company portfolio). Each file opens in a new tab. The parent has no page of its own, so its url is empty: on desktop
  * it is a button already, and the mobile menu renders it as a toggle.
  */
 function withDownloads(items: NavNode[]): NavNode[] {
