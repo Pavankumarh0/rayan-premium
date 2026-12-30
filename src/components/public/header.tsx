@@ -5,6 +5,7 @@ import { getSiteMenus, getSiteSettings, contactLinks } from "@/lib/site";
 import { listGallerySections, type NavNode } from "@/lib/content";
 import { settingOrNull, settingText } from "@/lib/settings";
 import { Wordmark } from "./wordmark";
+import { BROCHURES } from "@/lib/brochures";
 import { SiteNav } from "./site-nav";
 
 export async function Header() {
@@ -14,7 +15,7 @@ export async function Header() {
     listGallerySections(),
   ]);
   const contact = contactLinks(settings);
-  const items = withGalleryDropdown(menus.header, gallery);
+  const items = withDownloads(withGalleryDropdown(menus.header, gallery));
 
   const brandName = settingText(settings, "brand.name") || "Rayan Premium Mobility";
   const shortName = settingText(settings, "brand.shortName") || brandName;
@@ -106,4 +107,32 @@ function withGalleryDropdown(
       ],
     };
   });
+}
+
+/**
+ * Adds a Downloads dropdown listing the brochure, company profile, business
+ * portfolio and the original deck (see lib/brochures.ts). Each file opens in a
+ * new tab. The parent has no page of its own, so its url is empty: on desktop
+ * it is a button already, and the mobile menu renders it as a toggle.
+ */
+function withDownloads(items: NavNode[]): NavNode[] {
+  if (items.some((item) => item.id === "downloads")) return items;
+  return [
+    ...items,
+    {
+      id: "downloads",
+      label: "Downloads",
+      url: "",
+      description: null,
+      openInNewTab: false,
+      children: BROCHURES.map((file) => ({
+        id: `downloads-${file.href}`,
+        label: file.label,
+        url: file.href,
+        description: file.detail,
+        openInNewTab: true,
+        children: [],
+      })),
+    },
+  ];
 }

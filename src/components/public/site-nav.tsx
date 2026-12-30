@@ -368,12 +368,24 @@ function MobileNavItem({ item, pathname }: { item: NavNode; pathname: string }) 
   return (
     <div className="border-mist-line border-b">
       <div className="flex items-center justify-between">
-        <Link
-          href={item.url}
-          className={cn("font-display text-title py-3.5", active ? "text-brand-dim" : "text-on-light")}
-        >
-          {item.label}
-        </Link>
+        {item.url ? (
+          <Link
+            href={item.url}
+            className={cn("font-display text-title py-3.5", active ? "text-brand-dim" : "text-on-light")}
+          >
+            {item.label}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls={panelId}
+            className="font-display text-title text-on-light flex-1 py-3.5 text-left"
+          >
+            {item.label}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
@@ -396,6 +408,8 @@ function MobileNavItem({ item, pathname }: { item: NavNode; pathname: string }) 
           <li key={child.id}>
             <Link
               href={child.url}
+              target={child.openInNewTab ? "_blank" : undefined}
+              rel={child.openInNewTab ? "noopener noreferrer" : undefined}
               aria-current={isActive(pathname, child.url) ? "page" : undefined}
               className={cn(
                 "block py-2 text-small",
