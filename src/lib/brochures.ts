@@ -3,8 +3,9 @@
  *
  * The brochure is RPM's two-page "More Than a Journey" leaflet; the company
  * profile is their six-page deck (Rayan-Premium-Mobility.pptx) exported to
- * PDF exactly as supplied, with no edits. To replace either, overwrite the
- * file under the same name.
+ * PDF exactly as supplied, with no edits; the business portfolio is their
+ * six-page "RPM Business Portfolio" PDF, also unedited. To replace any of
+ * them, overwrite the file under the same name.
  */
 export const BROCHURES = [
   {
@@ -16,5 +17,10 @@ export const BROCHURES = [
     href: "/downloads/rayan-premium-mobility-company-profile.pdf",
     label: "Company profile",
     detail: "6 pages · PDF · 0.9 MB",
+  },
+  {
+    href: "/downloads/rayan-premium-mobility-business-portfolio.pdf",
+    label: "Business portfolio",
+    detail: "6 pages · PDF · 1.1 MB",
   },
 ] as const;
